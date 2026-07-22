@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0f1b33" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Marketing Core</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+  :root{
+    --navy:#0f1b33; --navy2:#16294a; --blue:#2a7de1; --blue-soft:#e8f1fd;
+    --green:#1fa971; --orange:#f0883e; --red:#e5484d; --purple:#8b5cf6; --teal:#14b8a6; --pink:#ec4899;
+    --ink:#0f1b33; --sub:#66748f; --bg:#f2f5fb; --card:#ffffff; --line:#e6ebf4;
+    --radius:18px; --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'Segoe UI',Roboto,-apple-system,sans-serif;background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;}
+  #app{max-width:520px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:calc(78px + var(--safe-b));}
+
+  /* Top bar */
+  .topbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--navy),var(--navy2));
+    color:#fff;padding:calc(16px + var(--safe-t)) 18px 18px;border-radius:0 0 22px 22px;
+    box-shadow:0 8px 24px rgba(15,27,51,.25);}
+  .topbar .row{display:flex;justify-content:space-between;align-items:center;}
+  .topbar .brand{font-size:19px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:9px;}
+  .topbar .brand i{color:var(--blue);background:#fff;padding:7px;border-radius:10px;font-size:14px;}
+  .topbar .status{font-size:11px;opacity:.85;margin-top:2px;}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;
+    box-shadow:0 0 0 3px rgba(31,169,113,.25);}
+  .dot.off{background:var(--red);box-shadow:0 0 0 3px rgba(229,72,77,.25);}
+  .avatar{width:38px;height:38px;border-radius:12px;background:var(--blue);display:flex;align-items:center;
+    justify-content:center;font-weight:700;font-size:14px;}
+
+  /* Views */
+  .view{display:none;padding:16px 16px 8px;animation:fade .25s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .section-title{font-size:12px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;
+    margin:18px 4px 10px;display:flex;align-items:center;gap:6px;}
+
+  /* KPI grid */
+  .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .kpi{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 3px 10px rgba(15,27,51,.05);
+    border-left:4px solid var(--blue);}
+  .kpi .lab{font-size:11px;color:var(--sub);font-weight:700;text-transform:uppercase;margin-bottom:4px;}
+  .kpi .val{font-size:22px;font-weight:800;}
+  .kpi i{float:right;opacity:.35;font-size:15px;}
+  .kpi.green{border-color:var(--green);} .kpi.orange{border-color:var(--orange);}
+  .kpi.red{border-color:var(--red);} .kpi.purple{border-color:var(--purple);}
+  .kpi.teal{border-color:var(--teal);} .kpi.pink{border-color:var(--pink);}
+
+  .card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 3px 10px rgba(15,27,51,.05);
+    margin-bottom:14px;}
+  .card h3{font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .card h3 i{color:var(--blue);}
+
+  /* Buttons/forms */
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border:none;
+    border-radius:14px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer;}
+  .btn.secondary{background:var(--blue-soft);color:var(--blue);}
+  .btn.danger{background:#fde8e8;color:var(--red);}
+  .btn.green{background:var(--green);}
+  .btn:active{transform:scale(.98);}
+  label{font-size:12px;font-weight:700;color:var(--sub);display:block;margin:12px 0 6px;}
+  input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;
+    background:#fbfcfe;color:var(--ink);}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);background:#fff;}
+  textarea{min-height:80px;resize:vertical;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  /* Lists */
+  .list-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;
+    border-bottom:1px solid var(--line);gap:10px;}
+  .list-item:last-child{border-bottom:none;}
+  .list-item .meta{font-size:12px;color:var(--sub);}
+  .badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;}
+  .badge.pending{background:#fff3cd;color:#8a6714;}
+  .badge.approved,.badge.completed{background:#d9f4e6;color:#136b41;}
+  .badge.rejected{background:#fde3e3;color:#a51c22;}
+  .badge.open{background:#e6effe;color:#1c56b3;}
+
+  .empty{text-align:center;padding:30px 10px;color:var(--sub);font-size:13px;}
+  .empty i{font-size:28px;margin-bottom:8px;color:var(--line);display:block;}
+
+  /* Module grid (More tab) */
+  .mod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .mod{background:var(--card);border-radius:16px;padding:14px 8px;text-align:center;box-shadow:0 3px 10px rgba(15,27,51,.05);}
+  .mod i{font-size:19px;color:var(--blue);margin-bottom:8px;display:block;}
+  .mod span{font-size:11px;font-weight:600;color:var(--ink);line-height:1.3;display:block;}
+
+  /* Bottom nav */
+  .bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;
+    background:#fff;display:flex;border-top:1px solid var(--line);padding:8px 4px calc(8px + var(--safe-b));
+    box-shadow:0 -6px 18px rgba(15,27,51,.06);z-index:30;}
+  .navbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;
+    color:var(--sub);font-size:10px;font-weight:700;padding:6px 2px;position:relative;}
+  .navbtn i{font-size:17px;}
+  .navbtn.active{color:var(--blue);}
+  .fab-scan{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:52px;height:52px;
+    border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:19px;box-shadow:0 8px 18px rgba(42,125,225,.45);}
+
+  .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;
+    padding:11px 18px;border-radius:30px;font-size:13px;font-weight:600;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.2);
+    opacity:0;pointer-events:none;transition:.25s;}
+  .toast.show{opacity:1;transform:translate(-50%,-6px);}
+
+  .config-banner{background:#fff3cd;color:#7a5b00;font-size:12px;padding:10px 14px;border-radius:12px;margin-bottom:12px;
+    display:none;}
+  .config-banner.show{display:block;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="row">
+      <div>
+        <div class="brand"><i class="fas fa-chart-line"></i> Marketing Core</div>
+        <div class="status"><span class="dot off" id="gpsDot"></span><span id="gpsStatusText">Not checked in</span></div>
+      </div>
+      <div class="avatar" id="avatarInitials">--</div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div class="view active" id="view-dashboard">
+    <div class="config-banner" id="configBanner">
+      <i class="fas fa-circle-info"></i> Backend URL not set — go to <b>More → Settings</b> and paste your Apps Script Web App URL to go live.
+    </div>
+    <div class="section-title"><i class="fas fa-bolt"></i> Today at a glance</div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="section-title"><i class="fas fa-clock-rotate-left"></i> Recent visits</div>
+    <div class="card"><div id="recentVisits"><div class="empty"><i class="fas fa-inbox"></i>No visits logged yet</div></div></div>
+
+    <div class="section-title"><i class="fas fa-list-check"></i> Pending follow-ups</div>
+    <div class="card"><div id="pendingFollowups"><div class="empty"><i class="fas fa-check-double"></i>All caught up</div></div></div>
+  </div>
+
+  <!-- GPS VIEW -->
+  <div class="view" id="view-gps">
+    <div class="section-title"><i class="fas fa-location-dot"></i> GPS Attendance</div>
+    <div class="card">
+      <h3><i class="fas fa-map-pin"></i> Current location</h3>
+      <div id="locText" class="meta">Tap "Get Location" to fetch GPS coordinates.</div>
+      <div style="margin-top:12px;" class="row2">
+        <button class="btn secondary" onclick="fetchLocation()"><i class="fas fa-crosshairs"></i> Get Location</button>
+        <button class="btn secondary" onclick="captureSelfie()"><i class="fas fa-camera"></i> Selfie</button>
+      </div>
+      <input type="file" id="selfieInput" accept="image/*" capture="user" style="display:none" onchange="onSelfieChosen(event)">
+      <img id="selfiePreview" style="display:none;width:100%;border-radius:12px;margin-top:12px;max-height:200px;object-fit:cover;">
+    </div>
+    <button class="btn green" id="btnLogin" onclick="gpsAction('login')"><i class="fas fa-right-to-bracket"></i> Clock In</button>
+    <div style="height:10px"></div>
+    <button class="btn danger" id="btnLogout" onclick="gpsAction('logout')"><i class="fas fa-right-from-bracket"></i> Clock Out</button>
+
+    <div class="section-title"><i class="fas fa-timeline"></i> Today's log</div>
+    <div class="card"><div id="gpsLogList"><div class="empty"><i class="fas fa-route"></i>No GPS activity yet today</div></div></div>
+  </div>
+
+  <!-- VISIT ENTRY VIEW -->
+  <div class="view" id="view-visit">
+    <div class="section-title"><i class="fas fa-clipboard-list"></i> New Visit Entry</div>
+    <div class="card">
+      <label>Customer / Institution name</label>
+      <input id="v_customer" placeholder="e.g. Sunrise Academy">
+      <label>Category</label>
+      <select id="v_category">
+        <option>School</option><option>College</option><option>Computer Institute</option>
+        <option>Abacus Center</option><option>Coaching Center</option><option>Other</option>
+      </select>
+      <label>Purpose</label>
+      <select id="v_purpose">
+        <option>Demo</option><option>Follow-up</option><option>Admission</option>
+        <option>Collection</option><option>Introduction</option>
+      </select>
+      <div class="row2">
+        <div><label>Budget (₹)</label><input id="v_budget" type="number" placeholder="0"></div>
+        <div><label>Admissions converted</label><input id="v_admissions" type="number" placeholder="0"></div>
+      </div>
+      <label>Requirement</label>
+      <input id="v_requirement" placeholder="What do they need?">
+      <label>Notes <button style="float:right;background:none;border:none;color:var(--blue);font-size:11px;font-weight:700" onclick="toggleVoice()"><i class="fas fa-microphone"></i> Voice input</button></label>
+      <textarea id="v_notes" placeholder="Field notes... (tap the mic to speak)"></textarea>
+      <label>Proof photo</label>
+      <input type="file" id="visitPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="onVisitPhotoChosen(event)">
+      <button class="btn secondary" onclick="document.getElementById('visitPhotoInput').click()"><i class="fas fa-camera"></i> Attach photo</button>
+      <img id="visitPhotoPreview" style="display:none;width:100%;border-radius:12px;margin-top:10px;max-height:180px;object-fit:cover;">
+      <div style="height:14px"></div>
+      <button class="btn" onclick="submitVisit()"><i class="fas fa-paper-plane"></i> Submit Visit Report</button>
+    </div>
+  </div>
+
+  <!-- FOLLOW-UPS VIEW -->
+  <div class="view" id="view-followups">
+    <div class="section-title"><i class="fas fa-bell"></i> Follow-up CRM</div>
+    <div class="card">
+      <label>Customer name</label><input id="f_customer" placeholder="Customer name">
+      <label>Type</label>
+      <select id="f_type"><option>Call</option><option>Visit</option><option>Demo</option><option>Admission</option><option>Collection</option></select>
+      <label>Due date</label><input id="f_date" type="date">
+      <label>Notes</label><textarea id="f_notes" placeholder="Reminder notes..."></textarea>
+      <div style="height:8px"></div>
+      <button class="btn" onclick="submitFollowup()"><i class="fas fa-plus"></i> Add Follow-up</button>
+    </div>
+    <div class="section-title"><i class="fas fa-list"></i> Open items</div>
+    <div class="card"><div id="followupList"><div class="empty"><i class="fas fa-bell-slash"></i>No follow-ups yet</div></div></div>
+  </div>
+
+  <!-- EXPENSES VIEW -->
+  <div class="view" id="view-expenses">
+    <div class="section-title"><i class="fas fa-receipt"></i> Expense Claim</div>
+    <div class="card">
+      <label>Category</label>
+      <select id="e_category"><option>Travel</option><option>Food</option><option>Hotel</option><option>Fuel</option><option>Gifts</option><option>POP</option><option>Printing</option></select>
+      <label>Claimed amount (₹)</label><input id="e_amount" type="number" placeholder="0">
+      <label>Notes</label><textarea id="e_notes" placeholder="What was this for?"></textarea>
+      <div style="height:8px"></div>
+      <button class="btn" onclick="submitExpense()"><i class="fas fa-paper-plane"></i> Submit Claim</button>
+    </div>
+    <div class="section-title"><i class="fas fa-scale-balanced"></i> Claimed vs Approved</div>
+    <div class="card"><div id="expenseList"><div class="empty"><i class="fas fa-receipt"></i>No claims yet</div></div></div>
+  </div>
+
+  <!-- MORE / MODULES VIEW -->
+  <div class="view" id="view-more">
+    <div class="section-title"><i class="fas fa-user"></i> Profile</div>
+    <div class="card">
+      <label>Your name</label><input id="cfg_name" placeholder="e.g. Rahul Sharma">
+      <label>Employee ID</label><input id="cfg_empid" placeholder="e.g. EMP-1001">
+      <button class="btn secondary" style="margin-top:6px" onclick="saveProfile()"><i class="fas fa-floppy-disk"></i> Save</button>
+    </div>
+
+    <div class="section-title"><i class="fas fa-plug"></i> Settings</div>
+    <div class="card">
+      <label>Apps Script Web App URL</label>
+      <input id="cfg_url" placeholder="https://script.google.com/macros/s/XXXX/exec">
+      <button class="btn secondary" style="margin-top:10px" onclick="saveApiUrl()"><i class="fas fa-link"></i> Connect</button>
+    </div>
+
+    <div class="section-title"><i class="fas fa-grid-2"></i> All modules</div>
+    <div class="mod-grid">
+      <div class="mod"><i class="fas fa-id-badge"></i><span>Employee Master</span></div>
+      <div class="mod"><i class="fas fa-route"></i><span>Route Planning</span></div>
+      <div class="mod"><i class="fas fa-calendar-day"></i><span>Daily Visit Plan</span></div>
+      <div class="mod"><i class="fas fa-map"></i><span>Daily Route Map</span></div>
+      <div class="mod"><i class="fas fa-play"></i><span>Route Replay</span></div>
+      <div class="mod"><i class="fas fa-sitemap"></i><span>Territory & Beat</span></div>
+      <div class="mod"><i class="fas fa-bullseye"></i><span>Target & Quota</span></div>
+      <div class="mod"><i class="fas fa-umbrella-beach"></i><span>Leave / Tour</span></div>
+      <div class="mod"><i class="fas fa-star"></i><span>Performance</span></div>
+      <div class="mod"><i class="fas fa-chart-pie"></i><span>MIS Reports</span></div>
+      <div class="mod"><i class="fas fa-building-columns"></i><span>Director Boardroom</span></div>
+      <div class="mod"><i class="fas fa-database"></i><span>Sheet Inspector</span></div>
+    </div>
+    <p style="font-size:11px;color:var(--sub);text-align:center;margin-top:14px;line-height:1.5;">
+      These modules read/write the same Google Sheet database. Ask to have any of them wired into
+      this app shell next — the backend API already has room for them.
+    </p>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottomnav">
+  <button class="navbtn active" data-view="dashboard" onclick="switchView('dashboard')"><i class="fas fa-house"></i>Home</button>
+  <button class="navbtn" data-view="followups" onclick="switchView('followups')"><i class="fas fa-bell"></i>Follow-ups</button>
+  <button class="navbtn" onclick="switchView('visit')"><span class="fab-scan"><i class="fas fa-plus"></i></span><span style="margin-top:30px">Visit</span></button>
+  <button class="navbtn" data-view="expenses" onclick="switchView('expenses')"><i class="fas fa-receipt"></i>Expenses</button>
+  <button class="navbtn" data-view="more" onclick="switchView('more')"><i class="fas fa-grid-2"></i>More</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// CONFIG (persisted in-memory + mirrored to the URL hash so a
+// re-install/re-open of the installed PWA can restore it — no
+// browser storage APIs are used here per this environment's rules)
+// ============================================================
+let CONFIG = { apiUrl: '', name: '', employeeId: '' };
+let currentLocation = null;
+
+function loadConfigFromHash(){
+  try{
+    const h = new URLSearchParams(location.hash.replace('#',''));
+    if(h.get('api')) CONFIG.apiUrl = decodeURIComponent(h.get('api'));
+    if(h.get('name')) CONFIG.name = decodeURIComponent(h.get('name'));
+    if(h.get('emp')) CONFIG.employeeId = decodeURIComponent(h.get('emp'));
+  }catch(e){}
+}
+function persistConfigToHash(){
+  const p = new URLSearchParams();
+  if(CONFIG.apiUrl) p.set('api', CONFIG.apiUrl);
+  if(CONFIG.name) p.set('name', CONFIG.name);
+  if(CONFIG.employeeId) p.set('emp', CONFIG.employeeId);
+  history.replaceState(null,'','#'+p.toString());
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));
+  const btn = document.querySelector('.navbtn[data-view="'+name+'"]');
+  if(btn) btn.classList.add('active');
+  if(name==='dashboard') loadDashboard();
+  if(name==='followups') loadFollowups();
+  if(name==='expenses') loadExpenses();
+  if(name==='gps') loadGpsLog();
+}
+
+// ============================================================
+// API HELPERS
+// ============================================================
+async function apiGet(action, params={}){
+  if(!CONFIG.apiUrl){ document.getElementById('configBanner').classList.add('show'); return null; }
+  const qs = new URLSearchParams({action, ...params});
+  try{
+    const res = await fetch(CONFIG.apiUrl + '?' + qs.toString());
+    const json = await res.json();
+    if(!json.ok) throw new Error(json.error||'Request failed');
+    return json.data;
+  }catch(err){ toast('⚠️ '+err.message); return null; }
+}
+async function apiPost(action, payload={}){
+  if(!CONFIG.apiUrl){ document.getElementById('configBanner').classList.add('show'); toast('Set backend URL in More → Settings first'); return null; }
+  try{
+    // sent as text/plain to avoid a CORS preflight against Apps Script
+    const res = await fetch(CONFIG.apiUrl, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({action, EmployeeID: CONFIG.employeeId, ...payload})
+    });
+    const json = await res.json();
+    if(!json.ok) throw new Error(json.error||'Request failed');
+    return json.data;
+  }catch(err){ toast('⚠️ '+err.message); return null; }
+}
+
+// ============================================================
+// PROFILE / SETTINGS
+// ============================================================
+function saveProfile(){
+  CONFIG.name = document.getElementById('cfg_name').value.trim() || CONFIG.name;
+  CONFIG.employeeId = document.getElementById('cfg_empid').value.trim() || CONFIG.employeeId;
+  persistConfigToHash();
+  renderAvatar();
+  toast('Profile saved');
+}
+function saveApiUrl(){
+  CONFIG.apiUrl = document.getElementById('cfg_url').value.trim();
+  persistConfigToHash();
+  document.getElementById('configBanner').classList.remove('show');
+  toast('Connected. Loading data…');
+  loadDashboard();
+}
+function renderAvatar(){
+  const initials = (CONFIG.name||'').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() || '--';
+  document.getElementById('avatarInitials').textContent = initials;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function kpiCard(label, value, icon, color){
+  return `<div class="kpi ${color}"><i class="fas ${icon}"></i><div class="lab">${label}</div><div class="val">${value}</div></div>`;
+}
+async function loadDashboard(){
+  const data = await apiGet('getDashboard', {employeeId: CONFIG.employeeId});
+  const grid = document.getElementById('kpiGrid');
+  if(!data){
+    grid.innerHTML = [
+      kpiCard("Today's Visits",'--','fa-walking','blue'),
+      kpiCard('Productive','--','fa-check-circle','green'),
+      kpiCard('Follow-ups','--','fa-clock','orange'),
+      kpiCard('Admissions','--','fa-graduation-cap','purple')
+    ].join('');
+    return;
+  }
+  grid.innerHTML = [
+    kpiCard("Today's Visits", data.todayVisit ?? 0, 'fa-walking','blue'),
+    kpiCard('Productive', data.productive ?? 0, 'fa-check-circle','green'),
+    kpiCard('Follow-ups Due', data.followupPending ?? 0, 'fa-clock','orange'),
+    kpiCard('Admissions', data.admissionGenerated ?? 0, 'fa-graduation-cap','purple')
+  ].join('');
+
+  const rv = document.getElementById('recentVisits');
+  if(data.recentVisits && data.recentVisits.length){
+    rv.innerHTML = data.recentVisits.map(v=>`
+      <div class="list-item">
+        <div><strong>${v.CustomerName||'—'}</strong><div class="meta">${v.Purpose||''} · ${new Date(v.Date||v.CreatedAt).toLocaleDateString()}</div></div>
+        <span class="badge ${(v.Status||'pending').toLowerCase()}">${v.Status||'Pending'}</span>
+      </div>`).join('');
+  }
+}
+
+// ============================================================
+// GPS
+// ============================================================
+function fetchLocation(){
+  if(!navigator.geolocation){ toast('Geolocation not supported'); return; }
+  toast('Fetching location…');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    currentLocation = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+    document.getElementById('locText').innerHTML =
+      `<i class="fas fa-check-circle" style="color:var(--green)"></i> ${currentLocation.lat.toFixed(5)}, ${currentLocation.lng.toFixed(5)}`;
+  }, err=>{ toast('⚠️ '+err.message); }, {enableHighAccuracy:true, timeout:10000});
+}
+function captureSelfie(){ document.getElementById('selfieInput').click(); }
+function onSelfieChosen(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const img = document.getElementById('selfiePreview');
+    img.src = reader.result; img.style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+async function gpsAction(type){
+  if(!currentLocation){ toast('Tap "Get Location" first'); return; }
+  const battery = navigator.getBattery ? await (await navigator.getBattery()).level*100 : '';
+  await apiPost(type==='login' ? 'gpsLogin' : 'gpsLogout', {
+    Latitude: currentLocation.lat, Longitude: currentLocation.lng,
+    Device: navigator.platform, Browser: navigator.userAgent.slice(0,60),
+    Battery: battery, SelfieURL: ''
+  });
+  const dot = document.getElementById('gpsDot');
+  const txt = document.getElementById('gpsStatusText');
+  if(type==='login'){ dot.classList.remove('off'); txt.textContent='Checked in'; toast('Clocked in ✅'); }
+  else { dot.classList.add('off'); txt.textContent='Checked out'; toast('Clocked out'); }
+  loadGpsLog();
+}
+async function loadGpsLog(){
+  const data = await apiGet('getGPSTrack', {employeeId: CONFIG.employeeId});
+  const el = document.getElementById('gpsLogList');
+  if(!data || !data.length) return;
+  el.innerHTML = data.slice(-6).reverse().map(g=>`
+    <div class="list-item">
+      <div><strong>${g.Type}</strong><div class="meta">${new Date(g.Timestamp).toLocaleTimeString()}</div></div>
+      <a href="${g.MapLink}" target="_blank" style="color:var(--blue);font-size:12px;font-weight:700">Map <i class="fas fa-up-right-from-square"></i></a>
+    </div>`).join('');
+}
+
+// ============================================================
+// VISIT ENTRY (+ voice-to-text)
+// ============================================================
+let visitPhotoData = '';
+function onVisitPhotoChosen(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    visitPhotoData = reader.result;
+    const img = document.getElementById('visitPhotoPreview');
+    img.src = reader.result; img.style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+let recog = null, listening=false;
+function toggleVoice(){
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Speech){ toast('Voice input not supported on this browser'); return; }
+  if(listening){ recog.stop(); return; }
+  recog = new Speech(); recog.lang='en-IN'; recog.interimResults=false;
+  recog.onresult = (ev)=>{
+    const text = ev.results[0][0].transcript;
+    const box = document.getElementById('v_notes');
+    box.value = (box.value ? box.value+' ' : '') + text;
+  };
+  recog.onend = ()=>{ listening=false; };
+  recog.start(); listening=true; toast('Listening…');
+}
+async function submitVisit(){
+  const payload = {
+    Date: new Date().toISOString(),
+    CustomerName: document.getElementById('v_customer').value,
+    Category: document.getElementById('v_category').value,
+    Purpose: document.getElementById('v_purpose').value,
+    Budget: document.getElementById('v_budget').value,
+    AdmissionsConverted: document.getElementById('v_admissions').value,
+    Requirement: document.getElementById('v_requirement').value,
+    Notes: document.getElementById('v_notes').value,
+    Latitude: currentLocation ? currentLocation.lat : '',
+    Longitude: currentLocation ? currentLocation.lng : '',
+    PhotoURL: visitPhotoData ? '[photo attached — wire to Drive upload]' : ''
+  };
+  if(!payload.CustomerName){ toast('Enter a customer name'); return; }
+  const res = await apiPost('addVisit', payload);
+  if(res){ toast('Visit submitted ✅'); switchView('dashboard'); }
+}
+
+// ============================================================
+// FOLLOW-UPS
+// ============================================================
+async function submitFollowup(){
+  const payload = {
+    CustomerName: document.getElementById('f_customer').value,
+    Type: document.getElementById('f_type').value,
+    DueDate: document.getElementById('f_date').value,
+    Notes: document.getElementById('f_notes').value
+  };
+  if(!payload.CustomerName){ toast('Enter a customer name'); return; }
+  const res = await apiPost('addFollowup', payload);
+  if(res){ toast('Follow-up added'); loadFollowups(); }
+}
+async function loadFollowups(){
+  const data = await apiGet('getFollowups', {employeeId: CONFIG.employeeId});
+  const el = document.getElementById('followupList');
+  if(!data || !data.length) return;
+  el.innerHTML = data.reverse().map(f=>`
+    <div class="list-item">
+      <div><strong>${f.CustomerName||'—'}</strong><div class="meta">${f.Type} · due ${f.DueDate||'—'}</div></div>
+      <span class="badge ${(f.Status||'open').toLowerCase()}">${f.Status||'Open'}</span>
+    </div>`).join('');
+}
+
+// ============================================================
+// EXPENSES
+// ============================================================
+async function submitExpense(){
+  const payload = {
+    Date: new Date().toISOString(),
+    Category: document.getElementById('e_category').value,
+    ClaimedAmount: document.getElementById('e_amount').value,
+    Notes: document.getElementById('e_notes').value
+  };
+  if(!payload.ClaimedAmount){ toast('Enter an amount'); return; }
+  const res = await apiPost('addExpense', payload);
+  if(res){ toast('Claim submitted'); loadExpenses(); }
+}
+async function loadExpenses(){
+  const data = await apiGet('getExpenses', {employeeId: CONFIG.employeeId});
+  const el = document.getElementById('expenseList');
+  if(!data || !data.length) return;
+  el.innerHTML = data.reverse().map(x=>`
+    <div class="list-item">
+      <div><strong>${x.Category}</strong><div class="meta">Claimed ₹${x.ClaimedAmount} ${x.ApprovedAmount? '· Approved ₹'+x.ApprovedAmount : ''}</div></div>
+      <span class="badge ${(x.Status||'pending').toLowerCase()}">${x.Status||'Pending'}</span>
+    </div>`).join('');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init(){
+  loadConfigFromHash();
+  document.getElementById('cfg_url').value = CONFIG.apiUrl;
+  document.getElementById('cfg_name').value = CONFIG.name;
+  document.getElementById('cfg_empid').value = CONFIG.employeeId;
+  renderAvatar();
+  if(!CONFIG.apiUrl) document.getElementById('configBanner').classList.add('show');
+  loadDashboard();
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
